@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#291e38">
+<meta name="author" content="AI Game Studio · AI 辅助制作 · 程序、美术与声音"><title>山城速降 · 江边线</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none}
+body,html{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#271d36;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;font-weight:700}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));pointer-events:none;font-size:clamp(12px,1.8vw,18px)}
+button,a{cursor:pointer;border:0;font:inherit;color:inherit;text-decoration:none;pointer-events:auto}
+button,a,.panel{background:#211b36ed;border-radius:9px;box-shadow:0 3px 0 #27113132}
+button,a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px}
+button:active,a:active{transform:translateY(2px)}
+#right,#top,#speed,#hint,#cta,#end,#intro,#track{position:absolute}
+#right{top:0;right:0;display:flex;gap:6px}
+#right button,#right a{font-size:18px;padding:0;width:44px}
+#top{left:0;top:0;padding:.44em 1em;display:flex;gap:.75em;align-items:center}
+#timer,#km,#diff{font-variant-numeric:tabular-nums;font-weight:900;font-family:Helvetica,Arial,sans-serif;font-style:italic}
+#timer{font-size:1.55em;color:#ffdf73}
+#stage{letter-spacing:1px}
+#track{left:30%;right:30%;top:19px;height:4px;background:#2718314a;border-radius:2px}
+#track:after{content:'';position:absolute;height:14px;top:-5px;right:0;border-right:3px solid white}
+#track b{display:block;position:absolute;width:9px;height:9px;background:#fff;top:-2px;transform:rotate(45deg)}
+#track .lane{z-index:1;position:absolute;inset:0;will-change:transform}
+#rail,#rider{position:absolute;display:block;border-radius:4px;left:0;top:-8px;height:12px;width:21px;background:#f9373d;border:2px solid #fff;transform:translateX(-50%);box-shadow:0 2px 2px #21163355}
+#rider{top:3px;background:#ffdf55;border-radius:50%;width:15px;height:15px;border-color:#24203c}
+#speed{bottom:0;left:0;font-size:.85em;text-shadow:0 2px 6px #261531}
+#km{font-size:3.4em;letter-spacing:-.06em;margin-right:6px}
+#hint{top:14%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:1.18em;padding:.38em 1em;color:#fff9e9;background:#241632de;border-radius:6px;border-bottom:3px solid #ffce4a}
+#intro{left:3%;top:22%;filter:drop-shadow(0 3px 0 #301b40aa);text-shadow:0 0 20px #40172a55}
+h1{font-size:clamp(44px,min(9vw,17vh),120px);margin:0;font-style:italic;line-height:1.13;letter-spacing:-.065em;font-weight:1000;color:#fff6d8;-webkit-text-stroke:.035em}
+em{font-style:italic;color:#ffdf54}
+#intro p{margin:.72em 0 0 .55em;font-size:1.22em;letter-spacing:1px}
+#cta{bottom:5%;left:78%;transform:translateX(-50%);white-space:nowrap;text-align:center}
+.hot{background:#ffe06a;color:#291b36;font-weight:900;box-shadow:0 4px 0 #9b4a2f}
+#go{padding:0 2em;font-size:1.22em;min-height:46px;transform:skew(-7deg);pointer-events:auto}
+#guide{font-size:.9em;margin-top:10px;text-shadow:0 1px 3px #19182c,0 1px 5px #19182c}
+#end{top:50%;left:50%;transform:translate(-50%,-50%);padding:1.45em 1.85em 1.55em;text-align:center;white-space:nowrap;border-top:4px solid #ffd860}
+h2{font-size:2.2em;margin:0}
+#diff{font-size:1.5em;color:#ffdb61;margin:.45em 0 0}
+#recap{margin:.7em 0 1.25em;color:#fff2e3}
+#actions{display:flex;gap:9px;justify-content:center}
+#actions button:not(.hot),#actions a{background:#4c425f}
+[hidden]{display:none!important}
+@media(min-aspect-ratio:3/2){#end.done{left:max(25%,145px)}}
+@media(orientation:portrait){#cta{left:50%}#track{top:61px;left:12%;right:12%}#intro{left:5%;top:24%}#hint{top:15%}#speed{bottom:2%}#end{padding:1.1em}#actions{gap:5px}#actions>*{padding:0 10px}}
+@media(max-height:360px){#hint{top:17%}#intro{top:23%}#cta{bottom:0}#go{min-height:40px}}
+
+#speed{padding:.26em 1.25em .58em .92em;background:linear-gradient(102deg,#171932eb,#171932c7 87%,transparent 88%);transform:skew(-6deg);min-width:9.7em;border-left:4px solid #ffce4b}
+#km{font-size:2.86em}#speed.boost{color:#64fff3}
+#meter{background:#ffffff30;width:85%;height:4px;display:block}
+#pace{display:block;height:4px;background:#58fff0;transform-origin:0 50%;box-shadow:0 0 6px #13ece0}
+#hint.warning{border-color:#ff7a40;background:#731f15ec}
+#intro{filter:drop-shadow(0 3px 0 #301b40bd);text-shadow:0 3px 17px #2a172dc7}
+#intro p{display:inline-block;background:#271731c4;padding:.32em .8em;border-left:3px solid #f85432}
+#track{background:#211e36a1}
+#hud{--ink:#171933;--lemon:#ffdb46;--ice:#67fff0}
+#top,#right button,#right a,#hint{background:#17182be3;box-shadow:inset 0 0 0 1px #fff2,0 2px 6px #15102821}
+#top{border-radius:5px;padding:.34em 1em .34em .6em;gap:.62em;transform:skewX(-8deg)}
+#top>*{transform:skewX(8deg)}
+#top:before{content:"";height:1.55em;width:.22em;background:var(--lemon);box-shadow:5px 0 #ff9540}
+#stage{margin-left:.29em;font-weight:850;font-size:.91em}
+#timer{color:#fff5e0;letter-spacing:-.04em}
+#right>*{border-radius:50%}
+#right svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.15}
+#sound.off .arc,#sound:not(.off) .cross{display:none}
+#speed{background:linear-gradient(107deg,#15172cec 0%,#161932db 76%,#15172c00 77%);border:none;min-width:11.7em;padding:.15em 1.1em .55em .95em;transform:skewX(-9deg);border-radius:4px;font-style:italic}
+#speed:before,#speed:after{content:"";position:absolute;left:0;top:0;bottom:0;width:.26em;background:var(--lemon);border-radius:1px}
+#speed:after{left:86%;transform:skew(-17deg);box-shadow:.57em 0 #fff9,1.14em 0 #fff5;background:white;top:42%;width:.31em}
+#speed.boost:before,#speed.boost:after{background:var(--ice)}
+#speed.drive:after{box-shadow:.57em 0 #67fff0aa,1.14em 0 #67fff070}
+#speed.drive #km:after{content:'BOOST';position:absolute;top:-1.5em;left:0;color:#151837;background:var(--ice);font:italic 900 .30em/1.5 Helvetica,sans-serif;letter-spacing:.08em;padding:0 .45em;text-shadow:none}
+#km{font-size:3.15em;line-height:1.08}
+#meter{width:76%;height:5px;clip-path:polygon(0 0,100% 0,98% 100%,0 100%)}
+#pace{height:100%}
+#hint{padding:.37em 1.2em;border-radius:4px;transform:translateX(-50%) skew(-6deg);font-weight:850;border-bottom:2px solid var(--lemon)}
+#hint.warning{background:#862a1af2;border-color:#ff9d58}
+#track{box-shadow:0 1px 1px #fff5}
+#rail{height:14px;top:-11px;width:23px;background:#ff3f32;border-radius:5px}
+#rail:after{content:"";position:absolute;inset:2px 2px 3px;background:repeating-linear-gradient(90deg,#fff6cf 0px 4px,transparent 4px 6px)}
+#rider{border-color:#202037;box-shadow:0 0 0 1px white}
+#intro{top:18%;left:3.3%}
+#intro:before{content:"07   /   RIVER RUN";display:table;white-space:pre;letter-spacing:.14em;font:italic 900 .83em/1.55 Helvetica,sans-serif;background:var(--lemon);color:#161932;transform:skew(-9deg);padding:0 .64em;margin:0 0 .6em 1.8em;text-shadow:none}
+#intro h1{filter:drop-shadow(.042em .022em 0 #41182d)}
+#intro p{margin-top:.68em;border-left:4px solid var(--lemon);font-size:1.11em;background:#17142bd4;transform:skew(-5deg)}
+#go{border-radius:6px;color:#1f1835;background:linear-gradient(115deg,#fff899,#ffcc31);box-shadow:0 4px #a74020,0 8px 16px #48102450}
+@media(max-height:340px){#intro{top:19%}#intro:before{font-size:10px}#intro h1{font-size:13.5vh}#speed{font-size:10px}#right button,#right a{width:40px;min-height:40px}}
+/* On short phones and near-square landscape screens the tail sweeps
+   under the lower-left gauge. Keep speed and time grouped above play. */
+@media(orientation:landscape) and (max-aspect-ratio:2/1), (orientation:landscape) and (max-height:355px){
+ #speed{top:calc(2.3rem + 4px);bottom:auto;font-size:10px;min-width:9.6em;padding:.15em .6em .36em .6em}
+ #speed #km{font-size:2.18em}
+ #speed.drive #km:after{display:none}
+ #speed.drive #meter{background:#30caba}
+ #speed:after{left:87%;width:.23em;box-shadow:.47em 0 #fff9}
+ #meter{height:3px}
+}
+#end.done{padding:1em 1.1em 1.13em}
+#end.done #recap{margin:.58em 0;white-space:pre-line;line-height:1.48}
+#bend{margin:0 0 .85em;font-size:.97em;color:var(--ice);line-height:1.4}
+#end.done #diff{margin-top:.18em}
+#end.done h2{font-size:1.9em}
+#end.done #actions>*{padding:0 .92em}
+@media(max-height:360px),(max-width:660px){
+ #end.done{padding:.72em .83em .85em}
+ #end.done #actions{gap:6px}
+ #end.done #actions>*{padding:0 .78em}
+ #end.done h2{font-size:1.66em}
+ #end.done #diff{font-size:1.32em}
+}
+#combo{position:absolute;right:0;bottom:2%;background:#17182be8;padding:.54em .86em;color:#ffde74;border-right:4px solid currentColor;font:italic 850 1em Helvetica,sans-serif;transform:skew(-7deg)}
+#combo.full{color:#66fff3}#juice{display:block;height:4px;background:currentColor;transform-origin:left;margin-top:4px}
+#word{position:absolute;right:0;bottom:115%;color:#fff;text-shadow:0 1px 4px #090519,0 1px 5px #090519;white-space:nowrap}
+#skillResult{white-space:pre-line;color:#ffdf70;font-size:.88em;margin:.32em 0 .6em}
+#drill{font-size:.93em}#end.done #actions{gap:5px}#end.done #actions>*{padding:0 .56em}
+@media(max-height:355px){#end.done{top:53%;font-size:11px}#end.done #actions>*{min-height:38px}#end.done #bend{margin-bottom:3px}#combo{font-size:11px}}
+@media(orientation:landscape) and (max-width:520px),(orientation:landscape) and (max-height:246px){
+ #hud{inset:max(5px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));font-size:11px}
+ #intro{top:24%;left:2%}#intro:before{display:none}#intro p{font-size:1em;letter-spacing:0;margin:.4em 0;padding:.22em .45em}
+ #cta{left:74%;bottom:1%}#go{padding:0 1em;min-height:33px;font-size:1.12em}#guide{margin-top:6px;font-size:10px}
+ #top{font-size:9px}#track{left:36%;right:35%;top:12px}#right button,#right a{width:32px;min-height:32px}
+ #hint{top:21%;padding:.2em .42em;font-size:10px}#speed{top:31px;min-width:7em;font-size:8px}#combo{font-size:9px}
+ #end,#end.done{top:50%;left:50%;padding:.35em .65em;font-size:10px;max-width:100%;width:max-content;white-space:normal}
+ #end h2,#end.done h2{font-size:1.3em}#end #diff,#end #recap,#end #skillResult,#end #bend{margin:.17em 0;line-height:1.17}
+ #actions{gap:3px}#actions>*,#end.done #actions>*{font-size:10px;padding:0 .5em;min-height:29px}
+}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="hud">
+<div id="top" class="panel"><span id="stage">江边线</span><span id="timer">00.00</span></div>
+<div id="track"><b style="left:35.3%"></b><b style="left:70.6%"></b><span class="lane" id="trainMove"><i id="rail"></i></span><span class="lane" id="rideMove"><i id="rider"></i></span></div>
+<div id="right"><button id="sound" aria-label="音效"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="arc" d="M15 9q3 3 0 6m3-9q6 6 0 12"/><path class="cross" d="m16 9 5 6m0-6-5 6"/></svg></button><button id="pause" aria-label="暂停" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button></div>
+<div id="intro"><h1>山城<em>速降</em></h1><p>抢在红车之前冲到江边</p></div>
+<div id="cta"><button class="hot" id="go">←　轻拖试跳</button><div id="guide">左拖对准橙坡 · 等提示再左划</div></div>
+<div id="combo" hidden><span id="points"></span><i id="juice"></i><span id="word"></span></div><div id="hint" hidden></div>
+<div id="speed" hidden><span id="km">0</span>KM/H<i id="meter"><b id="pace"></b></i></div>
+<div id="end" class="panel" hidden><h2 id="result"></h2><p id="diff"></p><p id="recap"></p><p id="bend" hidden></p><div id="skillResult"></div><div id="actions"><button id="restart">重新发车</button><button id="drill">练飞檐</button><button id="practice">练这一弯</button><button class="hot" id="resume">继续</button></div></div>
+</div>
+<script>window.addEventListener('error',function(e){if(!document.querySelector('#scene').getContext('webgl2'))document.querySelector('#guide').textContent='请用支持 WebGL 2 的浏览器打开'})</script>
+<script>addEventListener("webglcontextcreationerror",()=>{document.body.textContent="无法启动 3D 画面，请用支持 WebGL 2 的 Safari 或 Chrome 打开。"},true)</script><script src="./game.js"></script>
+</body></html>

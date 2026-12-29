@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>断桥夜 · 九阵</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#fff4dc;background:#071725;font:700 clamp(12px,min(3.3vh,1.88vw),22px)/1.38 system-ui,"PingFang SC",sans-serif;overflow:hidden}
+canvas,#hud,#cover,#portrait{position:fixed;inset:0;width:100%;height:100%}
+#hud{pointer-events:none;background:linear-gradient(#020b19b8,transparent 24%,transparent 72%,#041226be);text-shadow:0 1px 3px #000}
+:root{--a:#ffdb8a;--b:#76f9e7;--line:#ae8f5d;--bg:#071728ec;--pad:max(1.6vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+button{font:inherit;cursor:pointer;pointer-events:auto;border:1px solid #b59868;background:linear-gradient(#263950,#0c1c32);color:#ffe8b5;border-radius:.45em;padding:.63em .87em;box-shadow:inset 0 0 0 2px #040d1c50,0 .2em .36em #0005;min-height:3em;white-space:nowrap}
+button:active{filter:brightness(1.45)}button:disabled{opacity:.59;cursor:default}
+button.on,.bright{color:#361805;border-color:#fff8d4;background:linear-gradient(#ffe8a4,#ec9838);text-shadow:none}
+header,#tools,#raid,#line,#build,#fight,.lane,#hint,#combo,#float,#selection{position:absolute}
+header{left:var(--pad);top:2.8%;width:12em;max-width:27%;background:var(--bg);padding:.44em .84em;border-left:.25em solid var(--a);border-radius:.2em}
+#status{display:flex;justify-content:space-between;line-height:1.24}
+#hp{height:.42em;background:#512837;margin:.32em 0 .22em}
+#hp i{display:block;height:100%;background:linear-gradient(90deg,#d97439,#ffdf7a);transform-origin:left}
+#tally{font-size:.88em;color:#f6dec3;font-variant-numeric:tabular-nums}#tools{right:var(--pad);top:2.8%;display:flex;gap:.52em}
+#tools button{padding:0;width:3em;color:white;background:var(--bg);border-color:#917c5f;border-radius:50%}
+#raid{top:3%;left:50%;transform:translateX(-50%);background:linear-gradient(95deg,#06162700,#061629ee 16% 84%,#06162700);padding:.3em 2em;text-align:center;white-space:nowrap}
+#raid strong{display:block;color:#ffe3a0;letter-spacing:.08em;font:900 1.6em/1.2 'Songti SC',serif}#raid small{color:white;font-size:.99em}
+#hint{bottom:18%;left:50%;transform:translateX(-50%);text-align:center;background:#081427dc;border:1px solid #7f775c;padding:.36em .86em;border-radius:.28em;white-space:nowrap}
+.lane{position:absolute;bottom:20%;transform:translateX(-50%);border-top:.2em solid #d1b47c;color:#f9e2b0;background:#041224e0;padding:.26em .7em;white-space:nowrap}
+.lane.here{border-color:#6effd9;color:#8cffee}.lane.risk{background:#7b2c1af0;color:white;border-color:#ff6639}
+#build,#fight{bottom:max(2.5%,env(safe-area-inset-bottom));left:var(--pad);right:var(--pad);display:flex;align-items:end;gap:.45em;justify-content:center}
+#belt{display:flex;gap:.38em}
+#belt button{width:5.15em;padding:.32em .4em;display:grid;place-items:center;line-height:1.28}
+#belt button.pick{border-color:var(--b);background:linear-gradient(#236f77,#14344b);color:#a0ffed;box-shadow:inset 0 0 0 1px var(--b)}
+#belt span{font-size:.88em;color:var(--a)}
+#go{padding:.7em 1.2em;font-size:1.14em;min-height:3.15em}#undo{padding:.3em .65em;min-height:3.45em}
+#selection{display:flex;gap:.5em;bottom:18%;left:50%;transform:translateX(-50%)}
+#selection button{background:#102639;height:3em}
+#fight{justify-content:space-between;align-items:center}
+#fight>div{display:flex;align-items:end;gap:.65em}
+#fight button{padding:.55em .86em;min-width:5.4em}
+#cut{background:#7b301c}
+#hit{font-size:1.18em;border-color:#8bdcd3;color:#9affef;position:relative;overflow:hidden}
+#hit b{display:block;height:.31em;background:#70fff8;transform-origin:left;margin-top:.18em}
+#hit.gold,#guard.gold,#ult.live{background:linear-gradient(#fffcab,#ff9e18);box-shadow:0 0 1.2em #ffb321aa;color:#381405;border-color:white}
+#combo{color:#ffda83;bottom:6%;left:50%;transform:translateX(-50%);font:900 italic 1.45em/1.25 system-ui;text-shadow:0 .12em .25em black;letter-spacing:.025em}
+#float{top:19%;left:50%;transform:translateX(-50%);color:#fff3c9;background:#0b192ddb;border-left:3px solid #ffd260;padding:.35em .83em;white-space:nowrap}
+#cover,#portrait{display:grid;place-items:center;background:#02091db0}
+article{padding:1.4em 1.7em;background:linear-gradient(155deg,#193145fa,#07172bf7);border:1px solid #d2b279;border-radius:.62em;width:min(86vw,38em);box-shadow:0 1em 5em #0009,inset 0 0 0 .3em #091625;text-align:center;max-height:98vh;overflow:auto}
+h1{font:900 2em/1.16 'Songti SC',serif;color:#ffe2a4;margin:.3em 0}p{margin:.54em 0;color:#fef0d5}small{font-size:.91em;color:#bcd9e1}
+nav{display:flex;justify-content:center;gap:.6em;margin-top:1em}
+.gifts button{flex:1;white-space:normal;padding:.8em .44em;font-size:1.07em;color:#ffdf94;align-self:stretch}
+.gifts span{display:block;font-weight:600;font-size:.88em;color:#cdebe4;margin-top:.48em}.note{color:#93ffec}
+#portrait{display:none;text-align:center;background:#061323;z-index:12}
+[hidden]{display:none!important}
+@media(max-height:350px),(max-width:670px){#belt button{width:4.52em}#belt{gap:.24em}#hint,#selection{bottom:18.9%}#go{padding:.36em .8em}#combo{font-size:1.16em;bottom:5.8%}#fight button{min-width:4.7em}article{padding:.84em 1em}#float{top:23%}#raid{top:2.2%}#raid strong{font-size:1.31em}}
+@media(max-width:535px){#belt button{width:3.88em}#go{font-size:1em;padding:.26em .55em}#build{gap:3px}#hint{bottom:21%}#raid small{font-size:.9em}#combo{display:none}header{padding:.33em .52em}#raid{padding:.3em .6em}#fight button{padding:.4em .56em}}
+@media(orientation:portrait){#portrait{display:grid}}
+.elite{position:absolute;top:24%;background:#0a1522e6;padding:.28em .58em .38em;border:1px solid #be7d56;border-radius:.3em;text-align:center;color:#ffdbb3;min-width:5.6em;font-size:.93em}
+#elite0{left:var(--pad)}#elite1{right:var(--pad)}.elite b{display:block;transform-origin:left;background:#ff734d;height:.28em;margin-top:.21em}
+.elite.lit{color:#34180d;background:#ffdf7a;text-shadow:none}.elite.lit b{background:#9f3619}
+@media(max-aspect-ratio:17/10){.elite{top:22%;font-size:.82em;min-width:4.8em;padding:.24em}}
+/* The embedded player can be narrower than a phone, even in landscape. */
+#belt{min-width:0}#belt button{min-width:0;padding-inline:0}
+#go,#undo{flex-shrink:0}
+#panel,#panel *{touch-action:pan-y}
+#panel{max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 4px)}
+#hint,#selection,.lane{bottom:max(19%,calc(4em + env(safe-area-inset-bottom)))}
+@media(max-width:480px),(max-height:260px){
+ #build,#fight{gap:2px}#belt{gap:2px}#undo,#go{font-size:1em;padding:.2em .24em;min-height:3em}
+ #fight button{min-width:4.4em}#fight>div{gap:3px}
+ #panel{width:min(96vw,43em);font-size:11px;line-height:1.23;padding:.42em .55em}
+ #panel h1{font-size:1.5em;margin:.12em 0}#panel p{margin:.24em 0}nav{gap:.33em;margin-top:.43em}
+ nav button{padding:.4em .55em}nav.gifts button{padding:.5em .22em}
+ #hint,#selection,.lane{bottom:max(21%,calc(3.65em + env(safe-area-inset-bottom)))}
+ #tools{gap:3px}#tools button{width:2.75em;min-height:2.75em}#raid{padding:.06em .24em}
+ #float{top:28%}#raid strong{font-size:1.17em}#raid small{font-size:.85em}
+}
+@media(max-width:410px){#build{font-size:clamp(10px,3.1vw,12px)}header{font-size:10px}#tally{font-size:.93em}#raid{font-size:11px}#hint,.lane{font-size:10px}#selection button{padding:.24em .48em}}
+#wave{font-size:.92em}header{width:13em}#status{white-space:nowrap}
+#dao,#blessing,#mantra{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#dao{top:39%;width:16vh;height:28%;min-width:48px;min-height:45px;border:0;padding:0;background:transparent;box-shadow:none}
+#dao span{position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:#143234ef;color:#fff2b2;box-shadow:0 0 .7em #ffbd37a8;border:1px solid #eacf77;border-radius:2em;padding:.16em .86em}
+#dao:disabled{opacity:.55}
+#blessing{bottom:5%;font-size:1.07em;letter-spacing:.06em;color:#ffdb75;background:#302238e0;padding:.35em .7em;border-block:1px solid #f5bc64}
+#spell{position:absolute;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse,#17152200 14%,#17102430 64%,#090a18aa)}
+#spell b,#mantra{color:#fff5bc;font-family:'Songti SC','STSong',serif;font-weight:900;text-shadow:0 .04em .01em #823204,0 0 .14em #ffac12,0 0 .42em #f80}
+#spell b{position:absolute;font-size:min(13.5vh,9vw);line-height:1;-webkit-text-stroke:.02em #ffc043}
+#mantra{bottom:15%;font-size:5.4vh;letter-spacing:.28em;padding:.06em 1.8em;background:linear-gradient(90deg,transparent,#2b1209e3 19% 81%,transparent)}
+#sunburst{position:absolute;border-radius:50%;width:21vh;aspect-ratio:1;border:.35vh solid #ffdfa2;box-shadow:inset 0 0 2vh #ffae30;background:repeating-conic-gradient(#fff1acb5 0 2deg,transparent 3deg 31deg);mask-image:radial-gradient(transparent 30%,black 55%);-webkit-mask-image:radial-gradient(transparent 30%,black 55%)}
+#hit.blade{color:#3c1c02;background:linear-gradient(#fff5a0,#ff9123);box-shadow:0 0 1.5em #ffa10a;font-size:1.27em}
+.gifts b{display:block;color:#82ffdf;margin-top:.45em}
+#selection{gap:.3em}#selection button{padding-inline:.54em}
+@media(max-width:620px){#blessing{bottom:21%;font-size:.87em}#raid small{letter-spacing:-.03em}#selection button{font-size:.93em}}
+@media(max-width:420px){#status{font-size:.86em}#selection button{font-size:9px;padding-inline:.3em}#raid{max-width:48%;white-space:normal}#raid small{font-size:9px}#raid strong{font-size:11px}#blessing{display:none}}
+#dao:not(.lit) span{display:none}
+#speech{position:absolute;bottom:17.8%;left:50%;transform:translateX(-50%);padding:.22em .8em;border-radius:.35em;background:#0c1223df;color:#fff7d9;white-space:nowrap;font-size:1.15em}
+@media(max-height:255px){#speech{bottom:26%;font-size:11px}}
+.film .lane,.film .elite,.film #raid small,.film #float,.film #blessing,.film #combo{display:none}
+.film #fight{opacity:.32}.film #raid{top:1.7%;padding:0 .6em}.film #raid strong{font-size:1.24em}
+.film #hud{background:radial-gradient(ellipse,transparent 23%,#03112688 92%)}
+@media(max-height:285px),(max-width:500px){
+ #speech{bottom:34%;font-size:10px}#float{top:18%;font-size:9px;padding:.21em .35em;max-width:39%;white-space:normal;text-align:center}.elite{top:34%}
+ .film #speech{bottom:21%}
+ .film #raid strong{font-size:10px}
+ #mantra{font-size:6.2vh}
+}
+</style><body><canvas id="world"></canvas>
+<div id="hud"><header><div id="status"><span id="wave"></span><span id="life"></span></div><div id="hp"><i></i></div><div id="tally"></div></header>
+<div id="raid"><strong id="title"></strong><small id="sub"></small></div>
+<div id="tools"><button id="sound" aria-label="开关音效">声</button><button id="pause" aria-label="暂停与操作">Ⅱ</button></div>
+<div id="elite0" class="elite" hidden><span id="threat0"></span><b></b></div><div id="elite1" class="elite" hidden><span id="threat1"></span><b></b></div><div class="lane" id="l0"></div><div class="lane" id="l1"></div><div id="hint"></div><div id="float"></div><div id="combo"></div>
+<div id="selection"></div><div id="build"><div id="belt"></div><button id="undo">撤回</button><button id="go" class="bright">迎战</button></div>
+<div id="speech" hidden></div><div id="spell" hidden></div><button id="dao" hidden aria-label="桥间小船"><span>请阵</span></button><div id="blessing" hidden></div><div id="fight"><div><button id="cut">斩索</button><button id="guard">格挡</button></div><div><button id="ult">破阵</button><button id="hit"><span></span><b></b></button></div></div></div>
+<div id="cover" hidden><article id="panel"></article></div>
+<div id="portrait"><div><h1>断桥夜</h1>请横屏守城</div></div>
+<script>addEventListener("webglcontextcreationerror",()=>{document.body.textContent="请用支持 WebGL 2 的浏览器打开。"},true)</script><script src="./game.js"></script></body></html>
